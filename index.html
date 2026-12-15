@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#641d2b"><meta name="description" content="BHUTAN AI — Bhutan-focused knowledge assistant">
+<link rel="manifest" href="manifest.webmanifest">
+<title>BHUTAN AI</title>
+<style>
+:root{--maroon:#641d2b;--deep:#3e101b;--gold:#d7ad58;--cream:#fffaf0;--ink:#241b1d;--muted:#776c6d}
+*{box-sizing:border-box}body{margin:0;background:#f6f1e9;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{background:linear-gradient(135deg,var(--deep),var(--maroon));color:white;padding:22px 18px 18px;border-bottom:4px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:12px}.emblem{width:46px;height:46px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;font-size:25px;color:var(--gold)}
+h1{font-size:22px;letter-spacing:2px;margin:0}.sub{font-size:12px;color:#f1dcae;margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px 14px 110px}.intro{background:white;border:1px solid #eadfce;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #3210180b}
+.intro h2{margin:0 0 5px;color:var(--maroon);font-size:18px}.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.controls{display:flex;gap:8px;margin:12px 0}.controls select,.controls button{border:1px solid #dfd1bc;background:white;border-radius:12px;padding:10px;font:inherit}
+.controls select{flex:1}.topics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
+.topic{background:#fff;border:1px solid #eadfce;border-radius:14px;padding:12px;text-align:left;color:var(--maroon);font-weight:650;min-height:58px}
+.topic small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.chat{background:white;border:1px solid #eadfce;border-radius:18px;overflow:hidden}
+.chathead{padding:12px 14px;background:#fbf4e8;border-bottom:1px solid #eadfce;font-weight:700;color:var(--maroon)}
+.messages{height: min(42vh,420px);min-height:240px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:11px 13px;border-radius:15px;line-height:1.45;font-size:14px;white-space:pre-wrap}
+.bot{background:#f6f0e6;align-self:flex-start;border-bottom-left-radius:4px}.user{background:var(--maroon);color:white;align-self:flex-end;border-bottom-right-radius:4px}
+.composer{display:flex;gap:8px;padding:10px;border-top:1px solid #eee3d4}.composer input{min-width:0;flex:1;border:1px solid #ddcfbc;border-radius:13px;padding:13px;font:inherit}
+.send{background:var(--maroon);color:white;border:0;border-radius:13px;padding:0 18px;font-weight:700}
+.note{font-size:11px;color:var(--muted);padding:0 14px 13px}.footer{text-align:center;color:#887d76;font-size:11px;padding:18px}
+button{cursor:pointer}button:focus,input:focus,select:focus{outline:2px solid var(--gold);outline-offset:2px}
+@media(min-width:600px){main{padding-top:24px}.topics{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="emblem">འབྲུག</div><div><h1>BHUTAN AI</h1><div class="sub">Knowledge • Culture • Dharma</div></div></div></header>
+<main>
+<section class="intro"><h2>Kuzuzangpo la!</h2><p>Your Bhutan-focused assistant for dzongkhags, dzongs, monasteries, monks and nuns, Dharma activities, history and culture.</p></section>
+<div class="controls"><select id="language" aria-label="Language"><option value="en">English</option><option value="dz">Dzongkha</option></select><button id="clear" type="button">Clear chat</button></div>
+<section class="topics" aria-label="Explore topics">
+<button class="topic" data-q="Tell me about Bhutan's 20 Dzongkhags">🏔️ Dzongkhags<small>All 20 districts</small></button>
+<button class="topic" data-q="Tell me about important dzongs in Bhutan">🏯 Dzongs<small>Fortresses and heritage</small></button>
+<button class="topic" data-q="Tell me about monasteries in Bhutan">🙏 Monasteries<small>Temples and sacred places</small></button>
+<button class="topic" data-q="What are Dharma activities in Bhutan?">📿 Dharma activities<small>Teachings and ceremonies</small></button>
+<button class="topic" data-q="Tell me about Buddhist monks and nuns in Bhutan">🧘 Monks & nuns<small>Monastic life</small></button>
+<button class="topic" data-q="Tell me about Bhutanese culture and traditions">🇧🇹 Culture<small>Traditions and history</small></button>
+</section>
+<section class="chat"><div class="chathead">BHUTAN AI · Chat</div><div class="messages" id="messages"><div class="msg bot">Welcome to BHUTAN AI. Ask me about Bhutan's dzongkhags, dzongs, monasteries, monastic communities, Dharma activities, history or culture.</div></div>
+<form class="composer" id="form"><input id="question" autocomplete="off" placeholder="Ask about Bhutan..." aria-label="Your question"><button class="send" type="submit">Send</button></form>
+<div class="note">Starter edition: answers are limited to the built-in guide. Connect a verified AI service to enable broader, up-to-date answers.</div></section>
+<div class="footer">Made with respect for Bhutan · BHUTAN AI</div>
+</main>
+<script>
+const messages=document.getElementById('messages'),input=document.getElementById('question');
+const add=(text,who)=>{let d=document.createElement('div');d.className='msg '+who;d.textContent=text;messages.appendChild(d);messages.scrollTop=messages.scrollHeight};
+const guide=[
+{keys:['dzongkhag','district','20 district'],answer:"Bhutan has 20 dzongkhags (districts): Bumthang, Chhukha, Dagana, Gasa, Haa, Lhuentse, Mongar, Paro, Pema Gatshel, Punakha, Samdrup Jongkhar, Samtse, Sarpang, Thimphu, Trashigang, Trashiyangtse, Trongsa, Tsirang, Wangdue Phodrang and Zhemgang. Ask about a particular dzongkhag for a focused overview."},
+{keys:['paro dzong','rinpung'],answer:"Rinpung Dzong, commonly known as Paro Dzong, is a major fortress-monastery in Paro. It is an important centre of religious and administrative life. For current visiting arrangements or event dates, check with the relevant local authority."},
+{keys:['punakha dzong'],answer:"Punakha Dzong stands at the meeting of the Pho Chhu and Mo Chhu rivers. It is an important religious and historical centre in Bhutan and is associated with major national ceremonies."},
+{keys:['monk','nun','monastic'],answer:"Bhutan's monastic community includes monks and nuns who study, practise and preserve Buddhist teachings and rituals. Specific details about an individual monastery or community should be confirmed with its administration."},
+{keys:['dharma','prayer','religious activity','ceremony'],answer:"Dharma activities in Bhutan may include teachings, prayer ceremonies, meditation, scripture study, religious festivals and community rituals. Dates and participation arrangements vary by monastery and locality; confirm current details with the organiser."},
+{keys:['monastery','temple','gompa'],answer:"Bhutan is home to many monasteries and sacred sites, each with its own history, lineage and community. Tell me the name or dzongkhag, and I can help provide a focused introductory guide. Verify practical details locally before travelling."},
+{keys:['culture','tradition','history','bhutan'],answer:"Bhutan's cultural life is shaped by Vajrayana Buddhist traditions, local languages, festivals, arts, architecture and community customs. Ask about a particular festival, place, historical period or tradition for a more focused answer."}
+];
+function reply(q){let s=q.toLowerCase();if(!/(bhutan|dzong|dzongkhag|monast|monk|nun|dharma|buddh|gompa|temple|prayer|paro|punakha|culture|tradition|festival|thimphu|bumthang|bumtang|wangdue|trashigang|gasa|haa|dagana|tsirang|sarpang|zhemgang|mongar|lhuntse|lhuentse|samdrup|samtse|chhukha|pemagatshel|pema gatshel|trongsa|trashiyangtse)/i.test(q))return "I am BHUTAN AI, focused only on Bhutan's dzongkhags, dzongs, monasteries, monks and nuns, Dharma activities, history and culture. Please ask a question in one of these areas.";let item=guide.find(x=>x.keys.some(k=>s.includes(k)));return item?item.answer:"I don't have a verified answer in this starter guide yet. Please ask about a specific Bhutanese place or topic. For current schedules, names and official details, confirm with the relevant institution."}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();let q=input.value.trim();if(!q)return;add(q,'user');input.value='';setTimeout(()=>add(reply(q),'bot'),180)});
+document.querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>{let q=b.dataset.q;add(q,'user');setTimeout(()=>add(reply(q),'bot'),180)}));
+document.getElementById('clear').onclick=()=>{messages.innerHTML='';add('Chat cleared. Ask me about Bhutan.','bot')};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
